@@ -34,6 +34,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("init", help="Crée la base SQLite locale.")
+    gui_parser = subparsers.add_parser("gui", help="Ouvre l'interface graphique locale en mode sombre.")
+    gui_parser.add_argument("--port", type=int, default=8765, help="Port local (8765 par défaut).")
+    gui_parser.add_argument("--no-browser", action="store_true", help="Ne pas ouvrir le navigateur automatiquement.")
+    gui_parser.add_argument("--database", type=Path, default=DEFAULT_DATABASE_PATH, help="Base SQLite à utiliser.")
     add_parser = subparsers.add_parser("add", help="Ajoute une question en brouillon.")
     add_parser.add_argument("--question", required=True, help="Texte de la question.")
     add_parser.add_argument("--answer", required=True, help="Texte de la réponse.")
@@ -106,6 +110,13 @@ def main() -> None:
     if args.command == "init":
         database_path = initialize_database(DEFAULT_DATABASE_PATH)
         print(f"Database initialized: {database_path}")
+    elif args.command == "gui":
+        from memoquiz_forge.gui import serve
+
+        try:
+            serve(args.database, port=args.port, open_browser=not args.no_browser)
+        except (OSError, ValueError) as error:
+            raise SystemExit(f"Unable to start interface: {error}") from error
     elif args.command == "add":
         try:
             added_question = add_question(

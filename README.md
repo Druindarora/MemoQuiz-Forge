@@ -1,6 +1,6 @@
 # MemoQuiz Forge
 
-MemoQuiz Forge est un outil local en ligne de commande pour préparer une banque de questions destinée à [MemoQuiz](https://memoquiz.com/). Il ne gère ni les quiz ni la progression : il permet de créer, organiser, contrôler, importer et exporter des questions.
+MemoQuiz Forge est un outil local, avec une interface graphique sombre et une ligne de commande, pour préparer une banque de questions destinée à [MemoQuiz](https://memoquiz.com/). Il ne gère ni les quiz ni la progression : il permet de créer, organiser, contrôler, importer et exporter des questions.
 
 Les données restent sur votre machine, dans une base SQLite locale.
 
@@ -28,6 +28,40 @@ memoquiz-forge init
 ```
 
 Cette commande crée `data/memoquiz-forge.db`. Les commandes suivantes utilisent cette base dans le dossier courant : exécutez-les donc depuis le même dossier.
+
+## Interface graphique en mode sombre
+
+Lancez l’atelier local depuis le dossier du projet :
+
+```bash
+source .venv/bin/activate
+memoquiz-forge gui
+```
+
+Le navigateur s’ouvre sur **http://127.0.0.1:8765**. La base locale est initialisée automatiquement si nécessaire. Gardez le terminal ouvert ; `Ctrl+C` arrête le serveur.
+
+L’écran regroupe :
+
+- les compteurs cliquables (toutes les questions, brouillons, validées et prêtes à exporter) ;
+- la bibliothèque, une recherche dans les contenus et tags, et les filtres par domaine, concept, niveau, statut et suivi d’export ;
+- le formulaire d’ajout et de modification, les tags, les dates, la validation et le rejet ;
+- l’import d’un fichier JSON ou d’une série collée, en brouillon ou directement validée après relecture ;
+- la validation par lot avec le détail des questions incomplètes ;
+- l’export JSON MemoQuiz avec choix du nom et de la quantité, puis un lien de téléchargement.
+
+La validation par lot et l’export utilisent les filtres **domaine, concept et niveau** de la bibliothèque. Leur fenêtre rappelle le périmètre et le nombre de questions concernées. Les autres filtres et la recherche s’appliquent uniquement à la liste affichée.
+
+Les exports sont conservés dans **`data/exports/`** avec la base par défaut, avant de pouvoir être téléchargés. Un fichier existant est protégé sauf si vous cochez l’option de remplacement. « Exportée » indique la création du fichier par Forge, sans confirmer son import dans MemoQuiz. Comme dans le CLI, modifier une question conserve son statut et son suivi d’export.
+
+La génération IA s’effectue dans l’agent `technical-question-generator` ; sa série JSON peut être collée dans la fenêtre **Importer**.
+
+Le serveur écoute uniquement sur cette machine, sans service externe ni dépendance d’exécution supplémentaire. Pour choisir un autre port ou une base de test séparée :
+
+```bash
+memoquiz-forge gui --port 8766 --database data/essai.db
+```
+
+L’option `--no-browser` affiche l’adresse sans ouvrir automatiquement le navigateur.
 
 ## Aide intégrée
 

@@ -13,3 +13,6 @@ memoquiz-forge = "memoquiz_forge.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+memoquiz_forge = ["static/*.html", "static/*.css", "static/*.js"]

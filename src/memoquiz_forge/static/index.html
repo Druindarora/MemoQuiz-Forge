@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="forge-token" content="__FORGE_TOKEN__" />
+    <title>MemoQuiz Forge — Atelier de questions</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23e6a46a'/%3E%3Ctext x='12' y='29' font-family='sans-serif' font-size='28' font-weight='700' fill='%23201a16'%3EF%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="MemoQuiz Forge, accueil"
+          ><span class="brand-mark">F<span>↗</span></span
+          ><span
+            >MemoQuiz <strong>Forge</strong
+            ><small>ATELIER DE QUESTIONS</small></span
+          ></a
+        >
+        <div class="topbar-right">
+          <span class="local-label"><i></i> Local · SQLite</span
+          ><button
+            class="button quiet"
+            id="refresh"
+            title="Relire la base de données"
+          >
+            ↻ <span>Actualiser</span></button
+          ><button class="icon-button" id="help-open" aria-label="Aide">
+            ?
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="page-heading" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">VOTRE BANQUE DE SAVOIRS</p>
+            <h1 id="page-title">La fabrique à questions<span>.</span></h1>
+            <p class="subtitle">
+              Préparez, affinez, validez. Puis transmettez à MemoQuiz.
+            </p>
+          </div>
+          <div class="toolbar">
+            <button class="button" id="import-open">
+              ↓ <span>Importer</span></button
+            ><button class="button" id="export-open">
+              ↗ <span>Exporter</span></button
+            ><button class="button primary" id="new-question">
+              ＋ <span>Nouvelle question</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="stats" aria-label="État de la banque">
+          <button class="stat" data-view="all">
+            <span class="stat-label"
+              >Toutes les questions <span class="stat-icon">▦</span></span
+            ><strong id="stat-total">0</strong
+            ><span class="stat-caption">Votre banque de connaissances</span>
+          </button>
+          <button class="stat" data-view="draft">
+            <span class="stat-label"><i class="dot draft"></i> Brouillons</span
+            ><strong id="stat-draft">0</strong
+            ><span class="stat-caption">À compléter ou à relire</span>
+          </button>
+          <button class="stat" data-view="validated">
+            <span class="stat-label"
+              ><i class="dot validated"></i> Validées</span
+            ><strong id="stat-validated">0</strong
+            ><span class="stat-caption">Relues et approuvées</span>
+          </button>
+          <button class="stat ready-stat" data-view="ready">
+            <span class="stat-label"
+              ><i class="dot ready"></i> Prêtes à exporter <span>↗</span></span
+            ><strong id="stat-ready">0</strong
+            ><span class="stat-caption">Validées et jamais exportées</span>
+          </button>
+        </section>
+
+        <section class="workspace" aria-label="Atelier de questions">
+          <aside class="library panel" aria-label="Banque de questions">
+            <div class="panel-heading">
+              <h2>Bibliothèque <span class="count" id="list-count">0</span></h2>
+              <button class="text-button" id="reset-filters">
+                Réinitialiser
+              </button>
+            </div>
+            <div class="filters">
+              <label class="search"
+                ><span aria-hidden="true">⌕</span
+                ><input
+                  id="search"
+                  type="search"
+                  placeholder="Rechercher une question, un tag…"
+                  aria-label="Rechercher dans les questions"
+              /></label>
+              <div class="filter-grid">
+                <label
+                  ><span>Domaine</span
+                  ><select id="filter-domain">
+                    <option value="">Tous les domaines</option>
+                  </select></label
+                >
+                <label
+                  ><span>Concept</span
+                  ><select id="filter-concept">
+                    <option value="">Tous les concepts</option>
+                  </select></label
+                >
+                <label
+                  ><span>Niveau</span
+                  ><select id="filter-level">
+                    <option value="">Tous les niveaux</option>
+                    <option value="basic">Fondamental</option>
+                    <option value="intermediate">Intermédiaire</option>
+                    <option value="advanced">Avancé</option>
+                  </select></label
+                >
+                <label
+                  ><span>Statut</span
+                  ><select id="filter-status">
+                    <option value="">Tous les statuts</option>
+                    <option value="draft">Brouillon</option>
+                    <option value="validated">Validée</option>
+                    <option value="rejected">Rejetée</option>
+                  </select></label
+                >
+              </div>
+              <label class="checkbox-label"
+                ><input id="filter-unexported" type="checkbox" /> Jamais
+                exportées uniquement</label
+              >
+            </div>
+            <div
+              id="question-list"
+              class="question-list"
+              aria-label="Questions"
+              aria-live="polite"
+            ></div>
+            <div class="library-footer">
+              <span id="list-summary">Chargement…</span
+              ><button class="text-button" id="bulk-open">
+                Valider par lot →
+              </button>
+            </div>
+          </aside>
+
+          <section class="editor panel" aria-labelledby="editor-title">
+            <div class="editor-heading">
+              <div>
+                <p class="eyebrow" id="editor-kicker">CRÉATION</p>
+                <h2 id="editor-title">Une nouvelle question</h2>
+              </div>
+              <div id="editor-badges" class="badges">
+                <span class="badge draft">Brouillon</span>
+              </div>
+            </div>
+            <form id="question-form">
+              <div class="editor-content">
+                <div class="section-label"><span>01</span> Le contenu</div>
+                <label class="field"
+                  >Question <span class="required">*</span
+                  ><textarea
+                    id="question-text"
+                    rows="3"
+                    required
+                    placeholder="Quelle notion souhaitez-vous faire comprendre ?"
+                  ></textarea>
+                </label>
+                <label class="field"
+                  >Réponse <span class="required">*</span
+                  ><textarea
+                    id="answer-text"
+                    rows="5"
+                    required
+                    placeholder="Une réponse précise, autonome et utile pour apprendre."
+                  ></textarea>
+                </label>
+                <div class="section-label metadata-label">
+                  <span>02</span> Le classement
+                </div>
+                <div class="metadata-grid">
+                  <label class="field"
+                    >Domaine<input
+                      id="question-domain"
+                      list="domains"
+                      placeholder="Ex. java, angular, sql"
+                  /></label>
+                  <label class="field"
+                    >Concept<input
+                      id="question-concept"
+                      list="concepts"
+                      placeholder="Ex. dependency-injection"
+                  /></label>
+                  <label class="field"
+                    >Niveau<select id="question-level">
+                      <option value="">À définir</option>
+                      <option value="basic">Fondamental</option>
+                      <option value="intermediate">Intermédiaire</option>
+                      <option value="advanced">Avancé</option>
+                    </select></label
+                  >
+                </div>
+                <label class="field tags-field"
+                  >Tags <span class="field-hint">Séparés par des virgules</span
+                  ><input
+                    id="question-tags"
+                    placeholder="Ex. backend, architecture, entretien"
+                /></label>
+                <div id="completion" class="completion"></div>
+                <div id="question-dates" class="question-dates"></div>
+              </div>
+              <div class="editor-footer">
+                <div class="secondary-actions">
+                  <button
+                    class="button danger-quiet"
+                    id="reject-question"
+                    type="button"
+                    hidden
+                  >
+                    Rejeter</button
+                  ><button class="button" id="cancel-edit" type="button" hidden>
+                    Annuler
+                  </button>
+                </div>
+                <div class="save-actions">
+                  <span id="save-state">Nouveau brouillon</span
+                  ><button class="button" id="save-question" type="submit">
+                    Enregistrer</button
+                  ><button
+                    class="button primary"
+                    id="validate-question"
+                    type="button"
+                  >
+                    Enregistrer et valider <span>✓</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+        </section>
+      </main>
+      <footer class="app-footer">
+        <span
+          ><i class="dot ready"></i>
+          <span id="connection-status"
+            >Connexion à votre base locale…</span
+          ></span
+        ><span>Votre contenu reste sur cette machine.</span>
+      </footer>
+    </div>
+
+    <datalist id="domains"></datalist><datalist id="concepts"></datalist>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden>
+      <span id="notice-text"></span
+      ><button id="notice-close" aria-label="Fermer la notification">×</button>
+    </div>
+
+    <dialog id="import-dialog" aria-labelledby="import-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">ENRICHIR LA BANQUE</p>
+          <h2 id="import-title">Importer des questions</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Fermer">×</button>
+      </div>
+      <form id="import-form" class="dialog-body">
+        <p class="dialog-description">
+          Ouvrez un fichier JSON ou collez une série générée dans votre atelier
+          IA.
+        </p>
+        <label class="file-picker"
+          >↓ Choisir un fichier JSON<input
+            id="import-file"
+            type="file"
+            accept=".json,application/json"
+        /></label>
+        <label class="field"
+          >Contenu JSON<textarea
+            id="import-json"
+            rows="9"
+            spellcheck="false"
+            required
+            placeholder='[{"question": "…", "answer": "…", "domain": "sql", "concept": "indexes", "level": "basic", "tags": []}]'
+          ></textarea>
+        </label>
+        <label class="checkbox-label"
+          ><input id="import-validated" type="checkbox" /> J’ai relu cette série
+          : importer directement comme validée</label
+        >
+        <p class="muted small">
+          Sinon, les questions sont créées en brouillon. Une importation validée
+          exige domaine, concept et niveau. Les doublons sont ignorés.
+        </p>
+        <p class="dialog-error" id="import-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="button" type="button" data-close>Annuler</button
+          ><button class="button primary" type="submit">
+            Importer la série
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="export-dialog" aria-labelledby="export-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">TRANSMETTRE À MEMOQUIZ</p>
+          <h2 id="export-title">Préparer un export</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Fermer">×</button>
+      </div>
+      <form id="export-form" class="dialog-body">
+        <p class="dialog-description">
+          Seules les questions validées et jamais exportées sont sélectionnées,
+          par identifiant croissant.
+        </p>
+        <div id="export-scope" class="scope-note"></div>
+        <div class="two-columns">
+          <label class="field"
+            >Nom du fichier<input
+              id="export-filename"
+              value="memoquiz-import.json"
+              required
+              maxlength="160"
+              pattern=".+[.]json" /></label
+          ><label class="field"
+            >Nombre maximal<input
+              id="export-count"
+              type="number"
+              min="1"
+              max="1000000"
+              value="20"
+              required
+          /></label>
+        </div>
+        <label class="checkbox-label"
+          ><input id="export-force" type="checkbox" /> Remplacer le fichier s’il
+          existe déjà dans le dossier d’exports</label
+        >
+        <p class="muted small">
+          Le fichier est conservé dans <span id="export-directory"></span>. Vous
+          pourrez le télécharger puis l’importer dans MemoQuiz.
+        </p>
+        <div id="export-result" class="result-box" hidden></div>
+        <p class="dialog-error" id="export-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="button" type="button" data-close>Fermer</button
+          ><button class="button primary" type="submit" id="export-submit">
+            Créer le fichier d’export ↗
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="bulk-dialog" aria-labelledby="bulk-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">AVANCER PAR SÉRIE</p>
+          <h2 id="bulk-title">Valider les brouillons</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Fermer">×</button>
+      </div>
+      <form id="bulk-form" class="dialog-body">
+        <p class="dialog-description">
+          Les brouillons complets seront validés. Ceux qui sont incomplets
+          resteront à compléter.
+        </p>
+        <div id="bulk-scope" class="scope-note"></div>
+        <p class="muted small">
+          Cette action utilise les filtres domaine, concept et niveau de la
+          bibliothèque. La recherche, le statut et le filtre d’export ne
+          limitent pas ce lot.
+        </p>
+        <div id="bulk-result" class="result-box" hidden></div>
+        <p class="dialog-error" id="bulk-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="button" type="button" data-close>Fermer</button
+          ><button class="button primary" type="submit" id="bulk-submit">
+            Valider les brouillons complets ✓
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">LE PARCOURS FORGE</p>
+          <h2 id="help-title">De l’idée au quiz</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Fermer">×</button>
+      </div>
+      <div class="dialog-body help-content">
+        <ol>
+          <li>
+            <strong>Ajouter ou importer.</strong> Créez une question ou importez
+            un tableau JSON, minimal ou enrichi.
+          </li>
+          <li>
+            <strong>Classer et relire.</strong> Renseignez le domaine, le
+            concept précis et le niveau. Les tags sont facultatifs.
+          </li>
+          <li>
+            <strong>Valider.</strong> Approuvez une question ou les brouillons
+            complets d’un domaine.
+          </li>
+          <li>
+            <strong>Exporter.</strong> Créez un JSON contenant uniquement les
+            questions et réponses, puis importez-le dans MemoQuiz.
+          </li>
+        </ol>
+        <p>
+          La génération IA reste disponible dans l’agent OpenCode
+          <code>technical-question-generator</code>. Vous pouvez coller sa série
+          JSON dans « Importer ».
+        </p>
+        <p class="muted">
+          « Exportée » indique qu’un fichier a été créé par Forge, sans
+          confirmer son import dans MemoQuiz. Une modification conserve
+          actuellement le statut et le suivi d’export existants.
+        </p>
+        <div class="dialog-actions">
+          <button class="button primary" data-close>Compris</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
