@@ -96,6 +96,34 @@ class GraphicalInterfaceTests(unittest.TestCase):
         self.assertEqual(len(result["incomplete"]), 1)
         self.assertIn("domain", result["incomplete"][0]["problem"])
 
+    def test_delete_removes_only_rejected_question_and_allows_reimport(self):
+        question = self.add()
+        other = self.add(question="À quoi sert git status ?", domain="git")
+        payload = {key: question[key] for key in ("question", "answer", "domain", "concept", "level", "tags")}
+        self.request("/api/questions/1/reject", {})
+        self.assertEqual(len(self.request("/api/state")[1]["questions"]), 2)
+        self.assertEqual(self.request("/api/questions", payload)[0], 409)
+
+        status, result = self.request("/api/questions/1/delete", {})
+        self.assertEqual(status, 200)
+        self.assertEqual(result, {"deleted": 1})
+        self.assertEqual(self.request("/api/state")[1]["questions"], [other])
+        self.assertEqual(self.request("/api/questions/1/delete", {})[0], 404)
+        self.assertEqual(self.request("/api/import", {"questions": [payload]})[1]["imported"], 1)
+
+    def test_delete_requires_rejection_and_preserves_existing_export_file(self):
+        self.add()
+        self.assertEqual(self.request("/api/questions/1/delete", {})[0], 400)
+        self.request("/api/questions/1/validate", {})
+        self.assertEqual(self.request("/api/questions/1/delete", {})[0], 400)
+        _, exported = self.request("/api/export", {"filename": "saved.json", "count": 1})
+        before = Path(exported["path"]).read_bytes()
+        self.request("/api/questions/1/reject", {})
+        self.assertEqual(self.request("/api/questions/1/delete", {}, token=False)[0], 403)
+        self.assertEqual(self.request("/api/questions/1/delete", {})[0], 200)
+        self.assertEqual(self.request("/api/state")[1]["questions"], [])
+        self.assertEqual(Path(exported["path"]).read_bytes(), before)
+
     def test_export_persists_download_and_marks_only_selected_rows(self):
         self.add()
         self.request("/api/questions/1/validate", {})

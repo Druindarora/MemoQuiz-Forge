@@ -381,6 +381,23 @@ def reject_question(database_path: Path, question_id: int) -> StatusChange:
     return StatusChange(id=question_id, changed=True)
 
 
+def delete_question(database_path: Path, question_id: int) -> int:
+    """Permanently remove a rejected question from the bank."""
+    with closing(connect(database_path)) as connection, connection:
+        cursor = connection.execute(
+            "DELETE FROM questions WHERE id = ? AND status = 'rejected'",
+            (question_id,),
+        )
+        if cursor.rowcount == 0:
+            existing = connection.execute(
+                "SELECT 1 FROM questions WHERE id = ?", (question_id,)
+            ).fetchone()
+            if existing is None:
+                raise QuestionNotFoundError(f"Question not found: #{question_id}")
+            raise ValueError("Rejetez la question avant de la supprimer définitivement.")
+    return question_id
+
+
 def _validation_problem(question: Question) -> str | None:
     """Return why a question cannot be validated, if applicable."""
     missing_fields = [

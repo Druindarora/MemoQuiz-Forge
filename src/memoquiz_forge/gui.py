@@ -23,6 +23,7 @@ from memoquiz_forge.questions import (
     QuestionNotFoundError,
     QuestionValidationError,
     add_question,
+    delete_question,
     edit_question,
     get_question,
     list_questions,
@@ -193,9 +194,11 @@ class ForgeRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/questions":
             result = add_question(database, **_question_fields(payload))
             return {**asdict(result), "question": asdict(get_question(database, result.id))}
-        match = re.fullmatch(r"/api/questions/([1-9]\d*)/(edit|validate|reject)", path)
+        match = re.fullmatch(r"/api/questions/([1-9]\d*)/(edit|validate|reject|delete)", path)
         if match:
             question_id, action = int(match[1]), match[2]
+            if action == "delete":
+                return {"deleted": delete_question(database, question_id)}
             if action == "edit":
                 result = edit_question(database, question_id, **_question_fields(payload))
             elif action == "validate":

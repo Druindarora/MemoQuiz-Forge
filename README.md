@@ -42,14 +42,16 @@ Le navigateur s’ouvre sur **http://127.0.0.1:8765**. La base locale est initia
 
 L’écran regroupe :
 
-- les compteurs cliquables (toutes les questions, brouillons, validées et prêtes à exporter) ;
+- les compteurs compacts et cliquables (toutes les questions, brouillons, validées, rejetées et prêtes à exporter), portant sur toute la banque ;
 - la bibliothèque, une recherche dans les contenus et tags, et les filtres par domaine, concept, niveau, statut et suivi d’export ;
-- le formulaire d’ajout et de modification, les tags, les dates, la validation et le rejet ;
+- le formulaire d’ajout et de modification, entièrement accessible par le défilement de la page, les tags, les dates, la validation et le rejet ;
 - l’import d’un fichier JSON ou d’une série collée, en brouillon ou directement validée après relecture ;
 - la validation par lot avec le détail des questions incomplètes ;
 - l’export JSON MemoQuiz avec choix du nom et de la quantité, puis un lien de téléchargement.
 
 La validation par lot et l’export utilisent les filtres **domaine, concept et niveau** de la bibliothèque. Leur fenêtre rappelle le périmètre et le nombre de questions concernées. Les autres filtres et la recherche s’appliquent uniquement à la liste affichée.
+
+Les questions rejetées restent en base et sont comprises dans le total. Pour en effacer une, sélectionnez **Rejetées**, ouvrez sa fiche, puis cliquez sur **Supprimer définitivement** et confirmez. La suppression retire aussi son empreinte de dédoublonnage : son contenu pourra être ajouté ou importé à nouveau. Les fichiers d’export déjà créés conservent leur contenu.
 
 Les exports sont conservés dans **`data/exports/`** avec la base par défaut, avant de pouvoir être téléchargés. Un fichier existant est protégé sauf si vous cochez l’option de remplacement. « Exportée » indique la création du fichier par Forge, sans confirmer son import dans MemoQuiz. Comme dans le CLI, modifier une question conserve son statut et son suivi d’export.
 
@@ -62,6 +64,8 @@ memoquiz-forge gui --port 8766 --database data/essai.db
 ```
 
 L’option `--no-browser` affiche l’adresse sans ouvrir automatiquement le navigateur.
+
+Après une modification du code de l’application, arrêtez le serveur avec `Ctrl+C`, relancez `memoquiz-forge gui`, puis rechargez la page du navigateur. Recharger uniquement la page ne met pas à jour le code Python du serveur et peut afficher de nouveaux boutons dont l’action n’est pas encore disponible.
 
 ## Aide intégrée
 

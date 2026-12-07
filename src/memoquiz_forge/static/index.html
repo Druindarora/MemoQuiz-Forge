@@ -57,29 +57,30 @@
           </div>
         </section>
 
-        <section class="stats" aria-label="État de la banque">
-          <button class="stat" data-view="all">
+        <section class="stats" aria-label="État de toute la banque, indépendamment des filtres">
+          <span class="stats-heading">Toute la banque</span>
+          <button class="stat" data-view="all" title="Toutes les questions, y compris les rejetées">
             <span class="stat-label"
               >Toutes les questions <span class="stat-icon">▦</span></span
-            ><strong id="stat-total">0</strong
-            ><span class="stat-caption">Votre banque de connaissances</span>
+            ><strong id="stat-total">0</strong>
           </button>
           <button class="stat" data-view="draft">
             <span class="stat-label"><i class="dot draft"></i> Brouillons</span
-            ><strong id="stat-draft">0</strong
-            ><span class="stat-caption">À compléter ou à relire</span>
+            ><strong id="stat-draft">0</strong>
           </button>
-          <button class="stat" data-view="validated">
+          <button class="stat" data-view="validated" title="Toutes les validées, exportées ou non">
             <span class="stat-label"
               ><i class="dot validated"></i> Validées</span
-            ><strong id="stat-validated">0</strong
-            ><span class="stat-caption">Relues et approuvées</span>
+            ><strong id="stat-validated">0</strong>
           </button>
-          <button class="stat ready-stat" data-view="ready">
+          <button class="stat" data-view="rejected" title="Questions conservées après rejet">
+            <span class="stat-label"><i class="dot rejected"></i> Rejetées</span
+            ><strong id="stat-rejected">0</strong>
+          </button>
+          <button class="stat ready-stat" data-view="ready" title="Sous-ensemble des validées : celles jamais exportées">
             <span class="stat-label"
               ><i class="dot ready"></i> Prêtes à exporter <span>↗</span></span
-            ><strong id="stat-ready">0</strong
-            ><span class="stat-caption">Validées et jamais exportées</span>
+            ><strong id="stat-ready">0</strong>
           </button>
         </section>
 
@@ -168,7 +169,7 @@
                   >Question <span class="required">*</span
                   ><textarea
                     id="question-text"
-                    rows="3"
+                    rows="2"
                     required
                     placeholder="Quelle notion souhaitez-vous faire comprendre ?"
                   ></textarea>
@@ -177,7 +178,7 @@
                   >Réponse <span class="required">*</span
                   ><textarea
                     id="answer-text"
-                    rows="5"
+                    rows="4"
                     required
                     placeholder="Une réponse précise, autonome et utile pour apprendre."
                   ></textarea>
@@ -218,6 +219,14 @@
               </div>
               <div class="editor-footer">
                 <div class="secondary-actions">
+                  <button
+                    class="button danger-quiet"
+                    id="delete-question"
+                    type="button"
+                    hidden
+                  >
+                    Supprimer définitivement
+                  </button>
                   <button
                     class="button danger-quiet"
                     id="reject-question"
@@ -420,6 +429,10 @@
           La génération IA reste disponible dans l’agent OpenCode
           <code>technical-question-generator</code>. Vous pouvez coller sa série
           JSON dans « Importer ».
+        </p>
+        <p class="muted">
+          Rejeter conserve la question en base. Sur une fiche rejetée,
+          « Supprimer définitivement » permet de retirer son contenu de la banque.
         </p>
         <p class="muted">
           « Exportée » indique qu’un fichier a été créé par Forge, sans

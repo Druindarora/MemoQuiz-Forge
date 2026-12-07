@@ -57,6 +57,11 @@ async function request(path, payload) {
     );
   }
   const data = await response.json();
+  if (response.status === 404 && data.error === "Action introuvable.")
+    throw new Error(
+      "Cette action n’est pas disponible sur le serveur actuellement lancé. " +
+      "Dans le terminal du serveur, arrêtez-le avec Ctrl+C, relancez memoquiz-forge gui, puis rechargez cette page.",
+    );
   if (!response.ok) throw new Error(data.error || "L’opération a échoué.");
   return data;
 }
@@ -109,6 +114,9 @@ async function loadState() {
   $("stat-validated").textContent = questions.filter(
     (q) => q.status === "validated",
   ).length;
+  $("stat-rejected").textContent = questions.filter(
+    (q) => q.status === "rejected",
+  ).length;
   $("stat-ready").textContent = questions.filter(
     (q) => q.status === "validated" && !q.exported,
   ).length;
@@ -160,7 +168,14 @@ function renderList() {
   const filtered = matchingQuestions();
   $("list-count").textContent = filtered.length;
   $("list-summary").textContent =
-    `${filtered.length} sur ${questions.length} question${questions.length === 1 ? "" : "s"}`;
+    `${filtered.length} affichée${filtered.length === 1 ? "" : "s"} / ${questions.length} au total`;
+  const status = $("filter-status").value;
+  const unexported = $("filter-unexported").checked;
+  const view = unexported && status === "validated" ? "ready" : status || "all";
+  const scoped = Boolean($("search").value.trim()) ||
+    Object.keys(metadataFilters()).length > 0 || (unexported && view !== "ready");
+  for (const stat of document.querySelectorAll("[data-view]"))
+    stat.setAttribute("aria-pressed", String(!scoped && stat.dataset.view === view));
   list.replaceChildren();
   if (!filtered.length) {
     const empty = node("div", "empty-state");
@@ -257,6 +272,7 @@ function showQuestion(q = null) {
   if (q?.exported)
     $("editor-badges").append(node("span", "badge exported", "↗ Exportée"));
   $("reject-question").hidden = !q || q.status === "rejected";
+  $("delete-question").hidden = q?.status !== "rejected";
   $("cancel-edit").hidden = !q;
   $("validate-question").textContent =
     q?.status === "validated"
@@ -411,6 +427,19 @@ $("reject-question").addEventListener("click", () => {
     showQuestion(result.question);
     await loadState();
     notify("Question rejetée. Son contenu reste conservé dans la banque.");
+  });
+});
+$("delete-question").addEventListener("click", () => {
+  const id = selectedId;
+  if (!id || !window.confirm(
+    `Supprimer définitivement la question #${id} de la banque ? Son contenu sera effacé.`,
+  )) return;
+  perform(async () => {
+    await request(`/api/questions/${id}/delete`, {});
+    dirty = false;
+    await loadState();
+    showQuestion(matchingQuestions()[0]);
+    notify(`Question #${id} supprimée définitivement.`);
   });
 });
 $("refresh").addEventListener("click", () => {
